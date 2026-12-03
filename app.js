@@ -38,16 +38,30 @@ function renderChecks(report) {
   panel.append(element('p', 'Vert : contrôle effectué, sans indice repéré pour cette règle.'));
   const list = document.createElement('ul');
   list.className = 'checklist';
+  const excluded = [];
   for (const check of report.checks) {
     const item = document.createElement('li');
     const findings = report.findings.filter(finding => check.signals.includes(finding.title));
-    const status = findings.length ? 'Signal repéré' : check.checked ? 'Aucun indice repéré' : 'Non vérifié';
-    item.className = findings.length ? 'flagged' : check.checked ? 'passed' : 'unchecked';
+    if (check.applicable === false && !findings.length) {
+      excluded.push(element('li', check.label));
+      continue;
+    }
+    const status = findings.length ? 'Signal repéré' : check.partial ? 'Analyse partielle' :
+      check.checked ? 'Aucun indice repéré' : 'Non vérifié';
+    item.className = findings.length || check.partial ? 'flagged' : check.checked ? 'passed' : 'unchecked';
     item.append(element('strong', check.label), element('span', status));
     for (const finding of findings) item.append(element('p', finding.detail));
+    if (check.note) item.append(element('p', check.note));
     list.append(item);
   }
   panel.append(list);
+  if (excluded.length) {
+    const details = document.createElement('details');
+    const inapplicable = document.createElement('ul');
+    inapplicable.append(...excluded);
+    details.append(element('summary', 'Contrôles sans objet pour ce fichier (' + excluded.length + ')'), inapplicable);
+    panel.append(details);
+  }
   return panel;
 }
 

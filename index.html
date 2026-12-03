@@ -10,6 +10,9 @@
   <script defer src="./analyse.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./files.js"></script>
+  <script defer src="./pdf-content.js"></script>
+  <script defer src="./zip-content.js"></script>
+  <script defer src="./file-scan.js"></script>
   <script defer src="./file-ui.js"></script>
 </head>
 <body>
@@ -54,7 +57,7 @@
             <input id="file-input" type="file" multiple aria-describedby="file-hint drop-hint">
             <p id="drop-hint" class="hint">Vous pouvez aussi glisser vos fichiers ici.</p>
           </div>
-          <p class="hint" id="file-hint">PDF, Office, ZIP, scripts et autres. Jusqu’à 5 fichiers de 32 Mio chacun. Les contrôles varient selon le format.</p>
+          <p class="hint" id="file-hint">PDF, Office, ZIP, scripts et autres. Jusqu’à 5 fichiers de 32 Mio chacun. L’analyse dure au moins 3 secondes par fichier examiné.</p>
           <p id="queue" role="status"></p>
           <div class="actions">
             <button type="button" id="scan-files" disabled>Analyser les fichiers</button>
@@ -72,7 +75,7 @@
             <progress id="scan-meter" aria-label="Progression de l’analyse" value="0" max="4"></progress>
             <ol id="scan-steps">
               <li data-stage="read"><span class="step-name">Lecture locale</span><span class="step-state"></span></li>
-              <li data-stage="inspect"><span class="step-name">Format et signaux suspects</span><span class="step-state"></span></li>
+              <li data-stage="inspect"><span class="step-name">Structure et contenu du fichier</span><span class="step-state"></span></li>
               <li data-stage="hash"><span class="step-name">Empreinte SHA-256</span><span class="step-state"></span></li>
               <li data-stage="report"><span class="step-name">Synthèse des contrôles</span><span class="step-state"></span></li>
             </ol>

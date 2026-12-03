@@ -1,9 +1,9 @@
 'use strict';
 
-importScripts('./files.js');
-self.addEventListener('message', event => {
+importScripts('./files.js', './pdf-content.js', './zip-content.js', './file-scan.js');
+self.addEventListener('message', async event => {
   try {
-    self.postMessage(FileCheck.inspect(new Uint8Array(event.data.bytes), event.data.name));
+    self.postMessage(await FileScan.inspect(new Uint8Array(event.data.bytes), event.data.name));
   } catch {
     self.postMessage(null);
   }

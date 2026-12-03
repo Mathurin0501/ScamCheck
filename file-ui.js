@@ -45,7 +45,7 @@
       finishInspection = undefined;
       if (report) return report;
     }
-    return FileCheck.inspect(new Uint8Array(data), name);
+    return FileScan.inspect(new Uint8Array(data), name);
   }
 
   function clearReport() {
@@ -112,18 +112,21 @@
     if (state !== 'active' && state !== 'pending') meter.value++;
   }
 
-  async function runStep(index, operation, animatedFile) {
+  const stageMilestones = [450, 1800, 2350, 3000];
+
+  function waitUntil(deadline) {
+    const remaining = Math.ceil(deadline - performance.now());
+    if (remaining > 0) return new Promise(resolve => setTimeout(resolve, remaining));
+  }
+
+  async function runStep(index, operation, startedAt) {
     const step = steps[index];
     setStep(step, 'active');
-    // Run real work during a short animation window on the first file.
-    const motionReduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const animation = animatedFile && !motionReduced
-      ? new Promise(resolve => setTimeout(resolve, 165))
-      : undefined;
+    const display = waitUntil(startedAt + stageMilestones[index]);
     await new Promise(resolve => setTimeout(resolve, 16));
     try {
       const value = await operation();
-      await animation;
+      await display;
       setStep(step, 'done');
       return value;
     } catch (error) {
@@ -160,16 +163,17 @@
           skipRemaining();
           continue;
         }
+        const startedAt = performance.now();
         try {
-          const data = await runStep(0, () => file.arrayBuffer(), index === 0);
-          const report = await runStep(1, () => inspect(data, file.name), index === 0);
+          const data = await runStep(0, () => file.arrayBuffer(), startedAt);
+          const report = await runStep(1, () => inspect(data, file.name), startedAt);
           let fingerprint;
           if (globalThis.crypto?.subtle) {
             try {
               fingerprint = await runStep(2, async () => {
                 const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
                 return [...hash].map(byte => byte.toString(16).padStart(2, '0')).join('');
-              }, index === 0);
+              }, startedAt);
             } catch {
               // The completed static inspection still produces a report.
             }
@@ -181,10 +185,11 @@
             status.classList.add('level', report.level);
             reports.append(status, element('p', report.coverage), renderChecks(report));
             reports.append(element('p', fingerprint ? 'SHA-256 : ' + fingerprint : 'Empreinte SHA-256 indisponible.'));
-          }, index === 0);
+          }, startedAt);
           completed++;
         } catch {
           skipRemaining();
+          await waitUntil(startedAt + stageMilestones.at(-1));
           reports.append(element('p', 'Le navigateur n’a pas pu terminer le contrôle de ce fichier.'));
         }
       }

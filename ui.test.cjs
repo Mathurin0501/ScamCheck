@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { deflateSync } = require('node:zlib');
 
 const source = __dirname;
 const html = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
@@ -104,7 +105,7 @@ function attributes(text) {
     .map(([, key, quoted, single]) => [key, quoted ?? single ?? '']));
 }
 
-function setup({ hosted = false, workerFails = false, cryptoImpl = crypto } = {}) {
+function setup({ hosted = false, workerFails = false, cryptoImpl = crypto, realTime = false } = {}) {
   const page = [...html.matchAll(/<([a-z][a-z0-9-]*)(\s[^<>]*)?>/gi)]
     .map(([, tag, attrs]) => new MockElement(tag, attributes(attrs || '')));
   const locate = expression => {
@@ -140,7 +141,8 @@ function setup({ hosted = false, workerFails = false, cryptoImpl = crypto } = {}
   };
   const bindings = {
     document, URL, TextDecoder, TextEncoder, crypto: cryptoImpl, console,
-    setTimeout: callback => setImmediate(callback),
+    performance, Blob, DecompressionStream, clearTimeout,
+    setTimeout: realTime ? setTimeout : callback => setImmediate(callback),
     requestAnimationFrame: callback => setImmediate(callback),
     cancelAnimationFrame: clearImmediate,
     matchMedia: () => ({ matches: true }),
@@ -157,10 +159,10 @@ function setup({ hosted = false, workerFails = false, cryptoImpl = crypto } = {}
         const workerSelf = new MockElement('worker-self');
         workerSelf.postMessage = data => this.events.dispatch('message', { data });
         const workerContext = vm.createContext({
-          TextDecoder, URL, self: workerSelf,
-          importScripts: script => vm.runInContext(
+          TextDecoder, URL, Blob, DecompressionStream, setTimeout, clearTimeout, self: workerSelf,
+          importScripts: (...scripts) => scripts.forEach(script => vm.runInContext(
             fs.readFileSync(path.join(source, script), 'utf8'), workerContext, { filename: script }
-          )
+          ))
         });
         vm.runInContext(fs.readFileSync(path.join(source, url), 'utf8'), workerContext, { filename: url });
         this.postMessage = data => {
@@ -291,4 +293,34 @@ test('la panne du calcul d’empreinte préserve les signaux et l’indique à l
   assert.match(get('#result').textContent, /Empreinte SHA-256 indisponible/u);
   assert.equal(get('[data-stage="hash"]').dataset.state, 'failed');
   assert.equal(get('[data-stage="report"]').dataset.state, 'done');
+});
+
+test('le rapport reste indisponible pendant les trois secondes minimales', async () => {
+  const get = setup({ realTime: true });
+  const picker = get('#file-input');
+  picker.files = [new File(['Analyse locale'], 'exemple.txt')];
+  await picker.dispatch('change');
+  const started = performance.now();
+  const scan = get('#scan-files').dispatch('click');
+  assert.equal(get('#scan-progress').dataset.running, 'true');
+  await scan;
+  assert.ok(performance.now() - started >= 3000);
+  assert.match(get('#result').textContent, /exemple\.txt/u);
+});
+
+test('un signal dans un flux compressé atteint le rapport de l’utilisateur', async () => {
+  const get = setup({ hosted: true });
+  const picker = get('#file-input');
+  const stream = deflateSync('<< /JS (exemple fictif) >>');
+  picker.files = [new File([
+    '%PDF-1.6\n1 0 obj\n<< /Length ' + stream.length + ' /Filter /FlateDecode >>\nstream\n',
+    stream,
+    '\nendstream\nendobj\n%%EOF'
+  ], 'compresse.pdf')];
+  await picker.dispatch('change');
+  await get('#scan-files').dispatch('click');
+  const message = get('#result').textContent;
+  assert.match(message, /Flux PDF décompressés et examinés : 1/u);
+  assert.match(message, /Forte prudence/u);
+  assert.match(message, /Contrôles sans objet pour ce fichier/u);
 });

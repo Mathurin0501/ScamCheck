@@ -115,7 +115,10 @@ const FileCheck = (() => {
       ['Actions PDF visibles', ['Action PDF potentiellement active', 'Déclencheur ou fichier intégré au PDF', 'Objets PDF compressés', 'PDF chiffré'], pdfReadable],
       ['Contenu actif détectable dans le texte', ['Contenu web actif', 'Formule dans le CSV', 'Objet intégré au document RTF'], textFile && !program && bytes.length > 0],
       ['Répertoire et entrées ZIP', ['Archive partiellement vérifiable', 'En-têtes ZIP incohérents', 'Entrée chiffrée', 'Chemin d’extraction inhabituel', 'Nom d’entrée ambigu', 'Lien symbolique dans le ZIP', 'Programme ou script dans le ZIP', 'En-tête de programme dans le ZIP', 'Archive imbriquée', 'Expansion importante annoncée'], zipRead]
-    ].map(([label, signals, checked]) => ({ label, signals, checked }));
+    ].map(([label, signals, checked], index) => {
+      const applicable = [true, true, openXml.test(name) || format === 'OLE', pdf || expected === 'PDF', textFile, zip || expected === 'ZIP'][index];
+      return { label, signals, checked, applicable };
+    });
     return { coverage, findings: list, checks, level: list.some(item => item.strong) || list.length >= 3 ? 'prudence' : list.length ? 'attention' : 'aucun' };
   }
 
