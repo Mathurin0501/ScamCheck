@@ -1,13 +1,15 @@
 # ScamCheck
 
-ScamCheck examine les SMS, les e-mails, les URL et les fichiers dans le navigateur. Ouvrez **index.html** pour l’essayer, ou publiez le dossier sur un hébergeur statique. JavaScript et un navigateur récent sont nécessaires.
+ScamCheck examine les SMS, les e-mails, les URL et les fichiers dans le navigateur. Ouvrez **index.html** pour l’essayer, ou publiez le dossier sur un hébergeur statique. Le mode **Documents et fichiers** est affiché dès l’ouverture. Choisissez vos fichiers avec le sélecteur natif du navigateur ou glissez-les dans la zone, puis lancez l’analyse. JavaScript et un navigateur récent sont nécessaires pour les contrôles.
 
 ## Contrôles disponibles
 
 - **SMS, e-mails et URL** — Indices d’hameçonnage comme l’urgence, les demandes de code ou de paiement, les liens raccourcis et les formes d’adresse inhabituelles. Les liens ne sont jamais visités.
-- **Fichiers** — Glisser-déposer ou sélection de cinq fichiers au maximum, jusqu’à 32 Mio chacun. Contrôles du nom et de certaines signatures (exécutable, PDF, ZIP), marqueurs d’actions visibles dans les PDF, contenu actif dans certains formats texte et formules CSV.
-- **ZIP et documents Office modernes** — Lecture du répertoire interne. Signalement des chemins d’extraction suspects, scripts, projets VBA, entrées chiffrées, archives imbriquées et tailles décompressées élevées. Aucun fichier interne n’est extrait, décompressé ni exécuté.
+- **Fichiers** — Glisser-déposer ou sélection de cinq fichiers au maximum, jusqu’à 32 Mio chacun. Contrôles du nom et des signatures de plusieurs formats (programmes Windows, Linux et macOS, raccourcis Windows, PDF, images et archives), marqueurs d’actions visibles dans les PDF, objets RTF, contenu web actif en UTF‑8 ou UTF‑16 avec BOM et formules CSV ou TSV.
+- **ZIP et documents Office modernes** — Validation du répertoire et des en-têtes des entrées. Signalement des chemins d’extraction suspects, des noms ambigus, des liens symboliques, des scripts, des projets VBA, des entrées chiffrées, des archives imbriquées et des tailles décompressées élevées. L’analyse peut repérer une signature de programme dans une entrée déjà stockée sans compression. Aucun fichier interne n’est extrait, décompressé ni exécuté.
 - **Empreinte SHA-256** — Calculée si le contexte du navigateur autorise Web Crypto. Elle identifie le fichier, sans établir sa réputation.
+
+Le panneau suit quatre étapes réelles : lecture locale, inspection du format et des signaux, calcul de l’empreinte et préparation du rapport. Les étapes non disponibles sont signalées. Sur GitHub Pages, l’inspection des octets peut être exécutée en arrière-plan pour garder la page réactive.
 
 ## Interpréter le résultat
 
@@ -19,7 +21,7 @@ Le site ne transmet ni saisie, ni fichier, ni empreinte. Il n’utilise aucun co
 
 ## Publier sur GitHub Pages
 
-1. Décompressez l’archive et ajoutez tous ses fichiers à la racine d’un dépôt public GitHub, sur la branche `main`. Vérifiez la présence de `index.html` et du fichier vide `.nojekyll`.
+1. Décompressez l’archive et ajoutez tous ses fichiers à la racine d’un dépôt public GitHub, sur la branche `main`. Vérifiez la présence de `index.html`, de `file-worker.js` et du fichier vide `.nojekyll`. Pour mettre à jour un site existant, remplacez les fichiers portant les mêmes noms.
 2. Dans **Settings → Pages**, choisissez **Deploy from a branch**, puis **main** et **/(root)**. Cliquez sur **Save**.
 3. Après la publication, ouvrez l’adresse indiquée dans **Settings → Pages**. Essayez un exemple et un fichier local. Les changements sur `main` déclenchent une mise à jour.
 
@@ -30,7 +32,7 @@ Le site ne transmet ni saisie, ni fichier, ni empreinte. Il n’utilise aucun co
 ## Tests
 
 ```sh
-node --test analyse.test.cjs files.test.cjs
+node --test analyse.test.cjs files.test.cjs ui.test.cjs
 ```
 
 Dans un navigateur récent, essayez les trois formats de message, puis déposez un PDF et un ZIP. Vérifiez le retour de progression, la remise à zéro, l’utilisation au clavier et la disposition sur petit écran. Après le chargement du site, le panneau Réseau du navigateur doit rester vide pendant les analyses.

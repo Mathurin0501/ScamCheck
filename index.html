@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
   <title>ScamCheck — Repérer les signes d’arnaque</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./analyse.js"></script>
@@ -27,8 +27,8 @@
       <section class="card">
         <h2>Contenu à analyser</h2>
         <div class="tools" aria-label="Type d’analyse">
-          <button type="button" data-tool="message" aria-pressed="false">Messages et URL</button>
           <button type="button" data-tool="files" aria-pressed="true">Documents et fichiers</button>
+          <button type="button" data-tool="message" aria-pressed="false">Messages et URL</button>
         </div>
         <form id="form" autocomplete="off" hidden>
           <fieldset>
@@ -50,9 +50,9 @@
         </form>
         <div id="file-panel">
           <div class="drop" id="drop">
-            <p class="drop-instruction">Déposez vos fichiers ici</p>
-            <input id="file-input" type="file" multiple hidden>
-            <button type="button" class="file-button" id="select-files" aria-describedby="file-hint" disabled>Sélectionner des fichiers</button>
+            <label class="drop-instruction" for="file-input">Sélectionner des fichiers</label>
+            <input id="file-input" type="file" multiple aria-describedby="file-hint drop-hint">
+            <p id="drop-hint" class="hint">Vous pouvez aussi glisser vos fichiers ici.</p>
           </div>
           <p class="hint" id="file-hint">PDF, Office, ZIP, scripts et autres. Jusqu’à 5 fichiers de 32 Mio chacun. Les contrôles varient selon le format.</p>
           <p id="queue" role="status"></p>
@@ -66,8 +66,17 @@
       <section class="card report" aria-labelledby="report-title">
         <h2 id="report-title">Résultat de l’analyse</h2>
         <div id="scan-progress" hidden>
-          <label for="scan-meter" id="scan-stage" role="status">Analyse locale</label>
-          <progress id="scan-meter"></progress>
+          <div class="scan-visual" aria-hidden="true"><span></span></div>
+          <div class="scan-timeline">
+            <p id="scan-stage" role="status">Analyse locale</p>
+            <progress id="scan-meter" aria-label="Progression de l’analyse" value="0" max="4"></progress>
+            <ol id="scan-steps">
+              <li data-stage="read"><span class="step-name">Lecture locale</span><span class="step-state"></span></li>
+              <li data-stage="inspect"><span class="step-name">Format et signaux suspects</span><span class="step-state"></span></li>
+              <li data-stage="hash"><span class="step-name">Empreinte SHA-256</span><span class="step-state"></span></li>
+              <li data-stage="report"><span class="step-name">Synthèse des contrôles</span><span class="step-state"></span></li>
+            </ol>
+          </div>
         </div>
         <div id="result" aria-live="polite" aria-atomic="true"></div>
         <template id="empty"><p class="empty">Les signaux repérés et leur explication apparaîtront ici.</p></template>
