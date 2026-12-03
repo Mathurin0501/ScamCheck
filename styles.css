@@ -61,34 +61,34 @@ body:has(#scan-progress[data-running=true]) .radar::after { animation: turn 1.5s
 .tools button[aria-pressed=true], .choices label:has(:checked) { border-color: #80ffe2; color: #80ffe2; background: #103338; }
 .choices label { border-color: #687b9c; }
 input, progress { accent-color: #80ffe2; }
-textarea, .drop { background: #0c1424; border-color: #687b9c; }
+textarea { background: #0c1424; border-color: #687b9c; }
 :focus-visible { outline-color: #9cb3ff; }
-.empty, .drop { border: 1px dashed #65779a; border-radius: .8rem; padding: 1.2rem; }
-.drop.over { border-color: #80ffe2; background: #103338; }
-.drop-instruction { display: block; margin: 0 0 .65rem; }
-#file-input {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-height: 44px;
-  font: inherit;
-  color: #dce8f8;
-}
-#file-input::file-selector-button {
-  min-height: 44px;
-  margin-inline-end: .65rem;
-  padding: .5rem .85rem;
-  border: 0;
-  border-radius: .65rem;
-  background: #80ffe2;
-  color: #08141f;
-  font: inherit;
-  font-weight: 700;
+.empty { border: 1px dashed #65779a; border-radius: .8rem; padding: 1.2rem; }
+.drop { position: relative; }
+.drop label {
+  display: grid;
+  place-items: center;
+  min-height: 5.25rem;
+  padding: 1rem;
+  border: 1px solid #6c7484;
+  border-radius: .8rem;
+  background: #323944;
+  color: #f3f5f8;
+  text-align: center;
+  font-weight: 650;
   cursor: pointer;
 }
-#file-input:hover:not(:disabled)::file-selector-button { background: #b2fff0; }
-#file-input:disabled::file-selector-button { opacity: .58; cursor: default; }
-#drop-hint { margin: .6rem 0 0; }
+.drop label:hover { background: #404955; }
+.drop.over label { border-color: #80ffe2; background: #394b4b; }
+#file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+#file-input:focus-visible + label { outline: 3px solid #9cb3ff; outline-offset: 3px; }
+#file-input:disabled + label { opacity: .6; cursor: default; }
 #queue { overflow-wrap: anywhere; }
 .level { background: #293650; }
 .level.attention { background: #533c1d; color: #ffe2a5; }

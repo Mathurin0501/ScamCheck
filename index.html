@@ -58,9 +58,8 @@
         </form>
         <div id="file-panel">
           <div class="drop" id="drop">
-            <label class="drop-instruction" for="file-input">Sélectionner des fichiers</label>
-            <input id="file-input" type="file" multiple aria-describedby="file-hint drop-hint">
-            <p id="drop-hint" class="hint">Vous pouvez aussi glisser vos fichiers ici.</p>
+            <input id="file-input" type="file" multiple aria-describedby="file-hint">
+            <label for="file-input">Sélectionner vos fichiers</label>
           </div>
           <p class="hint" id="file-hint">PDF, Office, ZIP, scripts et autres. Jusqu’à 5 fichiers de 32 Mio chacun. L’analyse dure au moins 5 secondes par fichier sélectionné. Les ZIP sont ouverts en mémoire.</p>
           <p id="queue" role="status"></p>

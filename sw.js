@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const prefix = 'scamcheck-static:' + scope + ':';
-const cacheName = prefix + '1';
+const cacheName = prefix + '2';
 const url = path => new URL(path, scope).href;
 const entry = url('./index.html');
 const assets = new Set([

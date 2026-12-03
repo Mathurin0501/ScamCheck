@@ -197,8 +197,9 @@ test('la page initialise Documents et fichiers et le contrôle de sélection nat
   assert.equal(get('#file-input').hidden, false);
   assert.equal(get('#file-input').disabled, false);
   assert.ok(get('#file-input').attrs.has('multiple'));
-  assert.match(html, /<label\b[^>]*\bfor="file-input"/u);
-  assert.match(fs.readFileSync(path.join(source, 'styles.css'), 'utf8'), /::file-selector-button/u);
+  assert.match(html, /<label for="file-input">Sélectionner vos fichiers<\/label>/u);
+  assert.doesNotMatch(html, /id="drop-hint"/u);
+  assert.match(fs.readFileSync(path.join(source, 'styles.css'), 'utf8'), /#file-input:focus-visible \+ label/u);
 });
 
 test('la sélection peut lancer l’analyse et produit des signaux', async () => {
