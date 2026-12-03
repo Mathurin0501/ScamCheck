@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>ScamCheck — Repérer les signes d’arnaque</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./analyse.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="top wrap">
+    <strong><span class="mark" aria-hidden="true">✓</span> ScamCheck</strong>
+    <span>Analyse sur cet appareil</span>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <h1>Un doute sur<br>un message<span> ?</span></h1>
+      <p>Repérez les signes d’arnaque dans un SMS, un e-mail ou une adresse web. ScamCheck analyse ce que vous collez directement dans votre navigateur.</p>
+    </section>
+    <div class="workspace">
+      <section class="card">
+        <h2>Contenu à analyser</h2>
+        <form id="form" autocomplete="off">
+          <fieldset>
+            <legend>Type de contenu</legend>
+            <div class="choices">
+              <label><input type="radio" name="mode" value="sms" checked> SMS</label>
+              <label><input type="radio" name="mode" value="email"> E-mail</label>
+              <label><input type="radio" name="mode" value="url"> URL</label>
+            </div>
+          </fieldset>
+          <label for="entry" id="entry-label">Texte du SMS</label>
+          <textarea id="entry" rows="6" maxlength="12000" required spellcheck="false" autocapitalize="off" translate="no" aria-describedby="privacy" placeholder="Collez votre SMS ici…"></textarea>
+          <p class="hint" id="privacy">Retirez les noms, identifiants, mots de passe, codes et données bancaires avant de coller. Les liens ne sont jamais ouverts.</p>
+          <div class="actions">
+            <button type="submit" id="analyse" disabled>Analyser</button>
+            <button type="button" class="secondary" id="example">Essayer un exemple</button>
+            <button type="button" class="quiet" id="clear" hidden>Effacer</button>
+          </div>
+        </form>
+        <noscript><p>Activez JavaScript pour lancer une analyse sur cet appareil.</p></noscript>
+      </section>
+      <section class="card report" aria-labelledby="report-title">
+        <h2 id="report-title">Résultat de l’analyse</h2>
+        <div id="result" aria-live="polite" aria-atomic="true"></div>
+        <template id="empty"><p class="empty">Les signaux repérés et leur explication apparaîtront ici.</p></template>
+      </section>
+    </div>
+    <details>
+      <summary>Comment interpréter les résultats ?</summary>
+      <p>Les niveaux reflètent des indices dans le texte et la structure des liens. Un message légitime peut déclencher une alerte et une arnaque peut passer inaperçue. L’outil ne vérifie ni l’expéditeur, ni la réputation ou la destination réelle des liens, ni les pièces jointes et les images.</p>
+      <p>En cas de doute, ouvrez vous-même l’application officielle de l’organisme ou appelez un numéro que vous connaissez déjà.</p>
+    </details>
+  </main>
+  <footer class="wrap">ScamCheck · Outil pédagogique</footer>
+</body>
+</html>
