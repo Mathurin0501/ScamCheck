@@ -34,6 +34,7 @@ const ScamCheck = (() => {
 
     const candidates = mode === 'url' ? [text] :
       [...new Set(text.match(urlPattern) || [])].map(candidate => candidate.trim().replace(/[.,;!?]+$/, ''));
+    let readableLinks = 0;
     for (const candidate of candidates) {
       const disguised = /^hxxps?:/i.test(candidate) || candidate.includes('[.]');
       const address = candidate.replace(/^hxxp/i, 'http').replaceAll('[.]', '.');
@@ -59,12 +60,13 @@ const ScamCheck = (() => {
         continue;
       }
 
+      readableLinks++;
       const host = url.hostname.toLowerCase().replace(/\.$/, '');
       if (disguised) add('Adresse modifiée', 'Le lien contient une écriture comme hxxp ou [.] qui masque sa forme habituelle.');
       if (url.protocol === 'http:') add('Connexion HTTP', 'HTTP ne chiffre pas la connexion. HTTPS, à lui seul, ne garantit pas la fiabilité du site.');
       if (url.username || url.password) add('Adresse avec un caractère @', 'Le texte avant le @ peut faire croire à un autre site. Le domaine réel vient après.', true);
       if (host.startsWith('[') || /^\d+(?:\.\d+){3}$/.test(host)) {
-        add('Adresse IP directe', 'Une adresse IP remplace le nom de domaine habituel du service.');
+        add('Adresse IP', 'Hôte détecté : ' + host + '. Une adresse IP remplace le nom de domaine habituel du service.');
       }
       if (host.split('.').some(label => label.startsWith('xn--'))) {
         add('Domaine internationalisé', 'Certains caractères peuvent se ressembler. Les domaines internationalisés peuvent aussi être légitimes.');
@@ -77,7 +79,17 @@ const ScamCheck = (() => {
     return {
       level: findings.some(signal => signal.strong) || findings.length >= 3 ? 'prudence' :
         findings.length ? 'attention' : 'aucun',
-      findings
+      findings,
+      checks: [
+        ...messageRules.map(([, title]) => ({ label: title, signals: [title], checked: mode !== 'url' })),
+        ...[
+          ['Adresse IP', ['Adresse IP']],
+          ['Destination cachée ou déguisée', ['Lien raccourci', 'Adresse modifiée', 'Adresse avec un caractère @']],
+          ['Connexion non chiffrée', ['Connexion HTTP']],
+          ['Caractères et structure du domaine', ['Domaine internationalisé', 'Domaine à plusieurs niveaux']],
+          ['Format du lien', ['Type de lien inhabituel', 'Lien difficile à lire']]
+        ].map(([label, signals]) => ({ label, signals, checked: readableLinks > 0 && readableLinks === candidates.length }))
+      ].filter(check => mode !== 'url' || !messageRules.some(([, title]) => title === check.label))
     };
   }
 

@@ -27,10 +27,10 @@
       <section class="card">
         <h2>Contenu à analyser</h2>
         <div class="tools" aria-label="Type d’analyse">
-          <button type="button" data-tool="message" aria-pressed="true">Messages et URL</button>
-          <button type="button" data-tool="files" aria-pressed="false">Documents et fichiers</button>
+          <button type="button" data-tool="message" aria-pressed="false">Messages et URL</button>
+          <button type="button" data-tool="files" aria-pressed="true">Documents et fichiers</button>
         </div>
-        <form id="form" autocomplete="off">
+        <form id="form" autocomplete="off" hidden>
           <fieldset>
             <legend>Type de contenu</legend>
             <div class="choices">
@@ -48,10 +48,11 @@
             <button type="button" class="quiet" id="clear" hidden>Effacer</button>
           </div>
         </form>
-        <div id="file-panel" hidden>
+        <div id="file-panel">
           <div class="drop" id="drop">
-            <label for="file-input">Déposez ou sélectionnez vos fichiers</label>
-            <input id="file-input" type="file" multiple aria-describedby="file-hint">
+            <p class="drop-instruction">Déposez vos fichiers ici</p>
+            <input id="file-input" type="file" multiple hidden>
+            <button type="button" class="file-button" id="select-files" aria-describedby="file-hint" disabled>Sélectionner des fichiers</button>
           </div>
           <p class="hint" id="file-hint">PDF, Office, ZIP, scripts et autres. Jusqu’à 5 fichiers de 32 Mio chacun. Les contrôles varient selon le format.</p>
           <p id="queue" role="status"></p>

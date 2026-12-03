@@ -2,6 +2,9 @@
 
 {
   const picker = document.querySelector('#file-input');
+  const selectButton = document.querySelector('#select-files');
+  selectButton.addEventListener('click', () => picker.click());
+  selectButton.disabled = false;
   const zone = document.querySelector('#drop');
   const queue = document.querySelector('#queue');
   const start = document.querySelector('#scan-files');
@@ -51,7 +54,7 @@
   start.addEventListener('click', async () => {
     if (!files.length || running) return;
     running = true;
-    start.disabled = reset.disabled = picker.disabled = true;
+    start.disabled = reset.disabled = picker.disabled = selectButton.disabled = true;
     for (const tab of tabs) tab.disabled = true;
     progress.hidden = false;
     result.replaceChildren();
@@ -76,13 +79,7 @@
           const status = element('p', labels[report.level]);
           status.classList.add('level', report.level);
           reports.append(status, element('p', report.coverage));
-          if (report.findings.length) {
-            const list = document.createElement('ul');
-            for (const finding of report.findings) {
-              list.append(element('li', finding.title + ' — ' + finding.detail));
-            }
-            reports.append(list);
-          }
+          reports.append(renderChecks(report));
           if (globalThis.crypto?.subtle) {
             const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
             const fingerprint = [...hash].map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -95,7 +92,7 @@
       result.replaceChildren(reports, element('p', 'Un fichier peut être malveillant sans déclencher ces règles. En cas de doute, contrôlez-le avec un antivirus à jour.'));
     } finally {
       running = false;
-      start.disabled = reset.disabled = picker.disabled = false;
+      start.disabled = reset.disabled = picker.disabled = selectButton.disabled = false;
       for (const tab of tabs) tab.disabled = false;
       progress.hidden = true;
     }

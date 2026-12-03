@@ -14,6 +14,8 @@ const FileCheck = (() => {
     const text = new TextDecoder('latin1').decode(bytes);
     const starts = (...magic) => magic.every((byte, index) => bytes[index] === byte);
     const zip = starts(80, 75, 3, 4) || starts(80, 75, 5, 6);
+    let zipRead = false;
+    const textFormat = /\.(?:html?|svg|xml|eml|txt|csv)$/i.test(name);
     let coverage = 'Signature de format et nom du fichier.';
     if (!bytes.length) add('Fichier vide', 'Aucun contenu à contrôler.');
     if (executable.test(name)) add('Fichier exécutable ou script', 'Ce type de fichier peut lancer des commandes. Vérifiez sa provenance avant de l’ouvrir.');
@@ -36,7 +38,7 @@ const FileCheck = (() => {
       if (/\/(?:JavaScript|JS|Launch)\b/.test(names)) add('Action PDF potentiellement active', 'Un marqueur visible peut désigner du JavaScript ou le lancement d’une action.', true);
       if (/\/(?:EmbeddedFile|OpenAction|AA)\b/.test(names)) add('Déclencheur ou fichier intégré au PDF', 'Le document contient un marqueur d’action automatique ou de contenu embarqué.');
     }
-    if (/\.(?:html?|svg|xml|eml|txt|csv)$/i.test(name)) {
+    if (textFormat) {
       coverage = 'Signature, nom et inspection textuelle simple.';
       if (/<(?:script|iframe|object)\b|\bon(?:load|error)\s*=|\bjavascript:/i.test(text)) {
         add('Contenu web actif', 'Des balises ou instructions peuvent s’exécuter dans un logiciel qui les interprète.');
@@ -49,6 +51,7 @@ const FileCheck = (() => {
       coverage = 'Répertoire ZIP uniquement. Contenu des entrées non décompressé.';
       try {
         inspectZip(bytes, add);
+        zipRead = true;
       } catch {
         add('Archive partiellement vérifiable', 'Répertoire invalide, format ZIP avancé ou trop d’entrées pour ce contrôle.');
       }
@@ -56,7 +59,14 @@ const FileCheck = (() => {
       coverage = 'Nom et en-tête uniquement. Format d’archive non parcouru.';
     }
     const list = [...findings.values()];
-    return { coverage, findings: list, level: list.some(item => item.strong) || list.length >= 3 ? 'prudence' : list.length ? 'attention' : 'aucun' };
+    const checks = [
+      ['Nom, extension et en-tête', ['Fichier vide', 'Fichier exécutable ou script', 'Double extension', 'Nom visuellement trompeur', 'En-tête de programme', 'Format PDF incohérent', 'Format ZIP incohérent'], bytes.length > 0],
+      ['Macros Office', ['Format Office prenant en charge les macros', 'Projet de macros dans le document'], zipRead && openXml.test(name)],
+      ['Actions PDF visibles', ['Action PDF potentiellement active', 'Déclencheur ou fichier intégré au PDF'], pdf],
+      ['Contenu actif détectable dans le texte', ['Contenu web actif', 'Formule dans le CSV'], textFormat && bytes.length > 0],
+      ['Répertoire et entrées ZIP', ['Archive partiellement vérifiable', 'Entrée chiffrée', 'Chemin d’extraction inhabituel', 'Programme ou script dans le ZIP', 'Archive imbriquée', 'Expansion importante annoncée'], zipRead]
+    ].map(([label, signals, checked]) => ({ label, signals, checked }));
+    return { coverage, findings: list, checks, level: list.some(item => item.strong) || list.length >= 3 ? 'prudence' : list.length ? 'attention' : 'aucun' };
   }
 
   function inspectZip(bytes, add) {

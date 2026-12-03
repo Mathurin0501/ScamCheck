@@ -33,6 +33,24 @@ function element(tag, value) {
   return node;
 }
 
+function renderChecks(report) {
+  const panel = document.createElement('div');
+  panel.append(element('p', 'Vert : contrôle effectué, sans indice repéré pour cette règle.'));
+  const list = document.createElement('ul');
+  list.className = 'checklist';
+  for (const check of report.checks) {
+    const item = document.createElement('li');
+    const findings = report.findings.filter(finding => check.signals.includes(finding.title));
+    const status = findings.length ? 'Signal repéré' : check.checked ? 'Aucun indice repéré' : 'Non vérifié';
+    item.className = findings.length ? 'flagged' : check.checked ? 'passed' : 'unchecked';
+    item.append(element('strong', check.label), element('span', status));
+    for (const finding of findings) item.append(element('p', finding.detail));
+    list.append(item);
+  }
+  panel.append(list);
+  return panel;
+}
+
 form.addEventListener('change', event => {
   if (event.target.name !== 'mode') return;
   const next = mode();
@@ -67,15 +85,7 @@ form.addEventListener('submit', event => {
   const status = element('p', labels[report.level]);
   status.classList.add('level', report.level);
   result.replaceChildren(status);
-  if (report.findings.length) {
-    const list = document.createElement('ul');
-    for (const finding of report.findings) {
-      const item = element('li', '');
-      item.append(element('strong', finding.title), document.createElement('br'), finding.detail);
-      list.append(item);
-    }
-    result.append(list);
-  }
+  result.append(renderChecks(report));
   result.append(element('p', report.level === 'aucun'
     ? 'Une arnaque peut passer inaperçue. Vérifiez toute demande inattendue.'
     : 'Ces indices peuvent aussi apparaître dans un contenu légitime. Vérifiez la demande par un canal officiel.'));

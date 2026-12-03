@@ -54,3 +54,10 @@ test('détection de forte expansion annoncée', () => {
   const result = inspect(zipDirectory('grande.txt', { size: 2 * 1024 * 1024, packed: 10 }), 'p.zip');
   assert.equal(result.level, 'prudence');
 });
+
+test('le contrôle du ZIP est indiqué seulement si son répertoire est lisible', () => {
+  const zipCheck = report => report.checks.find(check => check.label === 'Répertoire et entrées ZIP');
+  assert.equal(zipCheck(inspect(bytes('Bonjour'), 'note.txt')).checked, false);
+  assert.equal(zipCheck(inspect(zipDirectory('notes.txt').subarray(0, 40), 'notes.zip')).checked, false);
+  assert.equal(zipCheck(inspect(zipDirectory('notes.txt'), 'notes.zip')).checked, true);
+});
