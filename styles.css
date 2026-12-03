@@ -176,3 +176,23 @@ progress { display: block; width: 100%; margin-top: .5rem; }
 .entry-flagged { color: #ffe4ab; }
 .entry-limited { color: #c9d3e2; }
 .archive-entries .archive-report { margin-top: .75rem; }
+
+.install-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid #477686;
+  border-radius: 1rem;
+  background: #131d30;
+}
+.install-card h2 { margin: 0; color: #eef5ff; }
+.install-card p { margin: .4rem 0 0; }
+.install-card > details, #install-status { grid-column: 1 / -1; margin: 0; }
+.install-card > details { padding: .65rem 0 0; border-top: 1px solid #33425f; border-bottom: 0; }
+#install-status:empty { display: none; }
+@media (max-width: 550px) {
+  .install-card { grid-template-columns: 1fr; }
+  #install-app { justify-self: start; }
+}

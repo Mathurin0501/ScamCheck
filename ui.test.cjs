@@ -181,6 +181,7 @@ function setup({ hosted = false, workerFails = false, cryptoImpl = crypto, realT
   }
   const context = vm.createContext({ ...bindings, window: { ...bindings, confirm: () => true } });
   for (const [, file] of html.matchAll(/<script\b[^>]*\bsrc="\.\/([^"]+)"[^>]*>/gi)) {
+    if (file === 'install.js') continue;
     vm.runInContext(fs.readFileSync(path.join(source, file.split('?')[0]), 'utf8'), context, { filename: file });
   }
   return Object.assign(lookup, { workerRequests });

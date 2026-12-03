@@ -17,7 +17,7 @@ Le panneau suit quatre étapes réelles : lecture locale, inspection du format e
 
 Les heuristiques sont limitées. Il n’y a ni base de signatures antivirus, ni exécution isolée, ni consultation de réputation ou suivi des redirections. Le rapport distingue les contrôles sans objet de la couverture partielle. Les archives ZIP imbriquées sont parcourues sur deux niveaux à l’intérieur de l’archive principale, avec au plus six archives internes approfondies et un budget global d’inspection. Le contenu chiffré, les formats non pris en charge et les entrées hors des limites sont signalés dans le rapport. Un contrôle affiché en vert concerne uniquement les règles exécutées. ScamCheck n’établit pas l’identité de l’expéditeur. Pour un fichier douteux, utilisez un antivirus à jour et vérifiez sa provenance avant de l’ouvrir.
 
-Le site ne transmet ni saisie, ni fichier, ni empreinte. Il n’utilise aucun compte, cookie, stockage applicatif ou service tiers. L’hébergeur reçoit les requêtes habituelles de chargement du site. Masquez vos données sensibles avant de coller un message.
+Le site ne transmet ni saisie, ni fichier, ni empreinte. Il n’utilise aucun compte, cookie ou service tiers. En HTTPS, seul le contenu statique de l’application est conservé dans le cache du navigateur pour permettre l’accès hors connexion. Les fichiers, messages, URL saisis et rapports ne sont pas conservés dans ce cache. L’hébergeur reçoit les requêtes habituelles de chargement du site. Masquez vos données sensibles avant de coller un message.
 
 ## Publier sur GitHub Pages
 
@@ -29,10 +29,16 @@ Le site ne transmet ni saisie, ni fichier, ni empreinte. Il n’utilise aucun co
 
 **Alternatives gratuites** — Envoyez le dossier contenant directement `index.html` à Cloudflare Pages via Direct Upload, ou déposez ce dossier dans Netlify avec son offre Free soumise à un quota. Aucune commande de compilation. [Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Netlify](https://docs.netlify.com/deploy/create-deploys/)
 
+## Installer ScamCheck
+
+Ouvrez l’adresse HTTPS de GitHub Pages et cliquez sur **Installer ScamCheck** en bas de la page. Si le navigateur présente sa propre confirmation, acceptez-la pour ajouter l’application. Sur iPhone ou iPad, utilisez **Partager → Sur l’écran d’accueil** dans Safari. Le bouton affiche les instructions si une installation directe est indisponible.
+
+L’ouverture d’une copie locale de `index.html` permet d’analyser les fichiers, tandis que l’installation se fait depuis le site publié. Après un premier chargement réussi du site, le cache des ressources statiques permet également d’y accéder hors connexion dans les navigateurs compatibles.
+
 ## Tests
 
 ```sh
-node --test analyse.test.cjs files.test.cjs pdf-content.test.cjs zip-content.test.cjs ui.test.cjs
+node --test analyse.test.cjs files.test.cjs pdf-content.test.cjs zip-content.test.cjs ui.test.cjs install.test.cjs
 ```
 
 Dans un navigateur récent, essayez les trois formats de message, puis déposez un PDF et un ZIP. Vérifiez le retour de progression, la remise à zéro, l’utilisation au clavier et la disposition sur petit écran. Après le chargement du site, le panneau Réseau du navigateur doit rester vide pendant les analyses.

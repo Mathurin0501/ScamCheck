@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <title>ScamCheck — Repérer les signes d’arnaque</title>
+  <meta name="theme-color" content="#080d18">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="icon" type="image/png" sizes="128x128" href="./logo.png">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./analyse.js"></script>
@@ -15,6 +18,7 @@
   <script defer src="./zip-content.js"></script>
   <script defer src="./file-scan.js"></script>
   <script defer src="./file-ui.js"></script>
+  <script defer src="./install.js"></script>
 </head>
 <body>
   <header class="top wrap">
@@ -92,6 +96,25 @@
       <p>En cas de doute, ouvrez vous-même l’application officielle de l’organisme ou appelez un numéro que vous connaissez déjà.</p>
     </details>
   </main>
-  <footer class="wrap">ScamCheck · Outil pédagogique</footer>
+  <footer class="wrap">
+    <section class="install-card" aria-labelledby="install-title">
+      <div>
+        <h2 id="install-title">ScamCheck sur ton appareil</h2>
+        <p>Retrouve l’application depuis ton écran d’accueil ou dans la liste de tes applications.</p>
+      </div>
+      <button id="install-app" type="button" aria-controls="install-help">Installer ScamCheck</button>
+      <p id="install-status" role="status"></p>
+      <details id="install-help">
+        <summary>Comment installer ScamCheck</summary>
+        <p id="install-local" hidden>Ouvre d’abord l’adresse HTTPS du site publié, par exemple sur GitHub Pages.</p>
+        <ul>
+          <li><strong>Chrome ou Edge</strong> — Ouvre le menu du navigateur et cherche <em>Installer</em> ou <em>Applications</em>.</li>
+          <li><strong>iPhone ou iPad</strong> — Dans Safari, touche <em>Partager</em>, puis <em>Sur l’écran d’accueil</em>.</li>
+          <li><strong>Mac</strong> — Dans Safari, ouvre <em>Fichier → Ajouter au Dock</em> si l’option est disponible.</li>
+        </ul>
+      </details>
+    </section>
+    <p>ScamCheck · Outil pédagogique</p>
+  </footer>
 </body>
 </html>
