@@ -47,7 +47,7 @@ function renderChecks(report) {
       continue;
     }
     const status = findings.length ? 'Signal repéré' : check.partial ? 'Analyse partielle' :
-      check.checked ? 'Aucun indice repéré' : 'Non vérifié';
+      check.checked ? 'Aucun indice repéré' : 'Couverture limitée';
     item.className = findings.length || check.partial ? 'flagged' : check.checked ? 'passed' : 'unchecked';
     item.append(element('strong', check.label), element('span', status));
     for (const finding of findings) item.append(element('p', finding.detail));

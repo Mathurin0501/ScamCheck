@@ -295,7 +295,7 @@ test('la panne du calcul d’empreinte préserve les signaux et l’indique à l
   assert.equal(get('[data-stage="report"]').dataset.state, 'done');
 });
 
-test('le rapport reste indisponible pendant les trois secondes minimales', async () => {
+test('le rapport reste indisponible pendant les cinq secondes minimales', async () => {
   const get = setup({ realTime: true });
   const picker = get('#file-input');
   picker.files = [new File(['Analyse locale'], 'exemple.txt')];
@@ -304,7 +304,7 @@ test('le rapport reste indisponible pendant les trois secondes minimales', async
   const scan = get('#scan-files').dispatch('click');
   assert.equal(get('#scan-progress').dataset.running, 'true');
   await scan;
-  assert.ok(performance.now() - started >= 3000);
+  assert.ok(performance.now() - started >= 5000);
   assert.match(get('#result').textContent, /exemple\.txt/u);
 });
 
@@ -323,4 +323,21 @@ test('un signal dans un flux compressé atteint le rapport de l’utilisateur', 
   assert.match(message, /Flux PDF décompressés et examinés : 1/u);
   assert.match(message, /Forte prudence/u);
   assert.match(message, /Contrôles sans objet pour ce fichier/u);
+});
+
+test('un ZIP contient un rapport pour chaque fichier et pour le ZIP imbriqué', async () => {
+  const get = setup({ hosted: true });
+  const picker = get('#file-input');
+  // Archive Deflate contenant notes.txt et interne.zip, lui-même contenant page.html.
+  const archive = Buffer.from('UEsDBBQAAAAIAH2Gg11OrAI6ZwAAAJQAAAALAAAAaW50ZXJuZS56aXAL8GZmEWFgYOBgqG1rjjV2uxqiwMDAoMzAwMDJwMBQkJieqpdRkpuzWdNP75SOxsbL14M8Tq/R0NT1CtXw1NULvHBp+8V2L0aGAG9GJhEG3AahArixAd6sbCABRgZGBnMGBgZ3sDwAUEsDBBQAAAAIAH2Gg13FaYMkEQAAAA8AAAAJAAAAbm90ZXMudHh0c8kvLs5MLVJIrUjNLchJBQBQSwECFAAUAAAACAB9hoNdTqwCOmcAAACUAAAACwAAAAAAAAAAAAAAAAAAAAAAaW50ZXJuZS56aXBQSwECFAAUAAAACAB9hoNdxWmDJBEAAAAPAAAACQAAAAAAAAAAAAAAAACQAAAAbm90ZXMudHh0UEsFBgAAAAACAAIAcAAAAMgAAAAAAA==', 'base64');
+  picker.files = [new File([archive], 'dossier.zip')];
+  await picker.dispatch('change');
+  await get('#scan-files').dispatch('click');
+  const message = get('#result').textContent;
+  assert.match(message, /Entrées ouvertes : 2\/2/u);
+  assert.match(message, /notes\.txt/u);
+  assert.match(message, /interne\.zip/u);
+  assert.match(message, /page\.html/u);
+  assert.match(message, /Contenu web actif/u);
+  assert.doesNotMatch(message, /Non vérifié/u);
 });

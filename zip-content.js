@@ -58,24 +58,37 @@ const ZipContent = (() => {
       const size = integer(cursor + 24);
       const packedSize = integer(cursor + 20);
       const crc = integer(cursor + 16);
-      if (next > end || header + 30 > start || word(cursor + 34) ||
-          [size, packedSize, header].includes(0xffffffff) ||
-          integer(header) !== 0x04034b50 || flags !== word(header + 6) ||
-          method !== word(header + 8) || nameSize !== word(header + 26) ||
-          (!(flags & 8) && (crc !== integer(header + 14) ||
-            packedSize !== integer(header + 18) || size !== integer(header + 22)))) return null;
-      const data = header + 30 + nameSize + word(header + 28);
+      if (next > end) return null;
       const name = bytes.subarray(cursor + 46, cursor + 46 + nameSize);
-      if (data + packedSize > start || name.some((byte, offset) => byte !== bytes[header + 30 + offset])) return null;
-      entries.push({
-        header, data, size, packedSize, method, flags, crc,
+      const entry = {
+        header, size, packedSize, method, flags, crc,
         name: utf8.decode(name).replaceAll('\\', '/')
-      });
+      };
+      if (word(cursor + 34) || [size, packedSize, header].includes(0xffffffff)) {
+        entry.restriction = 'Entrée ZIP64 ou répartie sur plusieurs volumes.';
+      } else if (header + 30 > start || integer(header) !== 0x04034b50 ||
+          flags !== word(header + 6) || method !== word(header + 8) || nameSize !== word(header + 26) ||
+          (!(flags & 8) && (crc !== integer(header + 14) ||
+            packedSize !== integer(header + 18) || size !== integer(header + 22)))) {
+        entry.invalid = true;
+      } else {
+        entry.data = header + 30 + nameSize + word(header + 28);
+        entry.invalid = entry.data + packedSize > start ||
+          name.some((byte, offset) => byte !== bytes[header + 30 + offset]);
+      }
+      entries.push(entry);
       cursor = next;
     }
     if (cursor !== end) return null;
-    entries.sort((first, second) => first.header - second.header);
-    if (entries.some((entry, index) => index > 0 && entry.header < entries[index - 1].data + entries[index - 1].packedSize)) return null;
+    const ranges = entries.filter(entry => !entry.invalid && !entry.restriction)
+      .sort((first, second) => first.header - second.header);
+    let farthest;
+    for (const entry of ranges) {
+      if (farthest && entry.header < farthest.data + farthest.packedSize) {
+        entry.invalid = farthest.invalid = true;
+      }
+      if (!farthest || entry.data + entry.packedSize > farthest.data + farthest.packedSize) farthest = entry;
+    }
     return entries;
   }
 
@@ -154,17 +167,17 @@ const ZipContent = (() => {
     }
   }
 
-  async function inspect(bytes) {
+  async function inspect(bytes, inspectEntry) {
     if (bytes[0] !== 0x50 || bytes[1] !== 0x4b ||
         !((bytes[2] === 3 && bytes[3] === 4) || (bytes[2] === 5 && bytes[3] === 6))) return null;
-    const result = { expanded: 0, inspected: 0, entries: 0, limited: false, findings: [] };
-    function add(title, detail, strong = false) {
-      const known = result.findings.find(finding => finding.title === title);
+    const result = { expanded: 0, inspected: 0, entries: 0, limited: false, findings: [], items: [] };
+    function add(findings, title, detail, strong = false) {
+      const known = findings.find(finding => finding.title === title);
       if (known) {
         known.strong ||= strong;
         return;
       }
-      result.findings.push({ title, detail, strong });
+      findings.push({ title, detail, strong });
     }
     const directoryItems = directory(bytes);
     if (!directoryItems) {
@@ -179,16 +192,36 @@ const ZipContent = (() => {
     let output = 0;
     let compressedEntries = 0;
     for (const item of items) {
-      const remainingMs = deadline - Date.now();
-      if (remainingMs <= 0) {
-        result.limited = true;
-        break;
-      }
+      const entry = { name: item.name, state: 'skipped', findings: [] };
+      result.items.push(entry);
+      const flag = (title, detail, strong = false) => {
+        add(entry.findings, title, detail, strong);
+        add(result.findings, title, detail, strong);
+      };
       const stored = item.method === 0;
-      if (item.flags & 0x2041 || item.size > maxEntryBytes || item.packedSize > maxEntryBytes ||
-          input + item.packedSize > maxInputBytes || output + item.size > maxOutputBytes ||
-          (stored ? item.size !== item.packedSize :
-            item.method !== 8 || !canInflate || compressedEntries >= maxCompressedEntries)) {
+      const remainingMs = deadline - Date.now();
+      if (item.invalid || (stored && !(item.flags & 0x2041) && item.size !== item.packedSize)) {
+        entry.state = 'error';
+        entry.reason = 'En-tête local et répertoire ZIP incohérents.';
+        result.limited = true;
+        flag('En-têtes ZIP incohérents', entry.reason, true);
+        continue;
+      }
+      if (item.restriction) {
+        entry.reason = item.restriction;
+      } else if (item.flags & 0x2041) {
+        entry.reason = 'Entrée chiffrée.';
+      } else if (remainingMs <= 0) {
+        entry.reason = 'Temps maximal de lecture atteint.';
+      } else if (item.size > maxEntryBytes || item.packedSize > maxEntryBytes) {
+        entry.reason = 'L’entrée dépasse la limite de 4 Mio.';
+      } else if (input + item.packedSize > maxInputBytes || output + item.size > maxOutputBytes ||
+          (!stored && compressedEntries >= maxCompressedEntries)) {
+        entry.reason = 'Plafond cumulé de lecture atteint.';
+      } else if (!stored && (item.method !== 8 || !canInflate)) {
+        entry.reason = 'Méthode de compression non disponible.';
+      }
+      if (entry.reason) {
         result.limited = true;
         continue;
       }
@@ -200,21 +233,36 @@ const ZipContent = (() => {
         if (!stored) compressedEntries++;
         decoded = stored ? payload : await inflate(payload, item.size, remainingMs);
         if (!decoded) {
+          entry.reason = 'Temps maximal de lecture atteint.';
           result.limited = true;
-          break;
+          continue;
         }
         if (checksum(decoded) !== item.crc) throw new Error('Contrôle d’intégrité');
       } catch {
+        entry.state = 'error';
+        entry.reason = 'Lecture ou contrôle d’intégrité en échec.';
         result.limited = true;
-        add('Entrée ZIP illisible ou incohérente', 'La lecture ou le contrôle d’intégrité d’au moins une entrée a échoué.');
+        flag('Entrée ZIP illisible ou incohérente', entry.reason);
         continue;
       }
       if (!stored) result.expanded++;
       result.inspected++;
-      if (archiveName.test(item.name) ||
-          (decoded[0] === 0x50 && decoded[1] === 0x4b &&
-            ((decoded[2] === 3 && decoded[3] === 4) || (decoded[2] === 5 && decoded[3] === 6)))) result.limited = true;
-      inspectContent(decoded, item.name, add);
+      entry.state = 'scanned';
+      inspectContent(decoded, item.name, flag);
+      if (inspectEntry) {
+        try {
+          entry.report = await inspectEntry(decoded, item.name);
+          if (!entry.report) result.limited = true;
+        } catch {
+          entry.state = 'error';
+          entry.reason = 'L’analyse détaillée de cette entrée a échoué.';
+          result.limited = true;
+        }
+      }
+      const nested = archiveName.test(item.name) ||
+        (decoded[0] === 0x50 && decoded[1] === 0x4b &&
+          ((decoded[2] === 3 && decoded[3] === 4) || (decoded[2] === 5 && decoded[3] === 6)));
+      if (nested && (!entry.report?.archive || entry.report.archive.limited)) result.limited = true;
     }
     return result;
   }

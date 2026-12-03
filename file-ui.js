@@ -98,6 +98,52 @@
     picker.focus();
   });
 
+  function renderArchive(archive) {
+    const section = document.createElement('section');
+    section.className = 'archive-report';
+    section.append(element('h4', 'Fichiers dans cette archive'));
+    if (!archive.items.length) {
+      section.append(element('p', archive.limited ? 'Le détail des entrées est indisponible.' : 'Cette archive ne contient aucun fichier.'));
+      return section;
+    }
+
+    const list = document.createElement('ul');
+    list.className = 'archive-entries';
+    for (const entry of archive.items) {
+      const row = document.createElement('li');
+      const details = document.createElement('details');
+      const summary = element('summary', entry.name);
+      const findings = [...new Map([...(entry.findings || []), ...(entry.report?.findings || [])]
+        .map(finding => [finding.title, finding])).values()];
+      const limited = entry.state !== 'scanned' || !entry.report || entry.report.partial;
+      const status = findings.length ? 'Signal repéré' : limited ? 'Couverture limitée' : 'Aucun indice repéré';
+      const badge = element('span', status);
+      badge.className = findings.length ? 'entry-flagged' : limited ? 'entry-limited' : 'entry-passed';
+      summary.append(badge);
+      details.append(summary);
+      if (entry.reason) details.append(element('p', entry.reason));
+      if (entry.state === 'scanned' && !entry.report && !entry.reason) {
+        details.append(element('p', 'Contrôle d’intégrité et aperçu du contenu effectués. Limite d’inspection approfondie atteinte.'));
+      }
+      if (entry.report?.scopeNote) details.append(element('p', entry.report.scopeNote));
+      if (entry.report) details.append(element('p', entry.report.coverage));
+      if (findings.length) {
+        const signals = document.createElement('ul');
+        for (const finding of findings) {
+          const line = document.createElement('li');
+          line.append(element('strong', finding.title + ' — '), finding.detail);
+          signals.append(line);
+        }
+        details.append(signals);
+      }
+      if (entry.report?.archive) details.append(renderArchive(entry.report.archive));
+      row.append(details);
+      list.append(row);
+    }
+    section.append(list);
+    return section;
+  }
+
   const stepText = {
     pending: 'En attente',
     active: 'En cours',
@@ -112,7 +158,7 @@
     if (state !== 'active' && state !== 'pending') meter.value++;
   }
 
-  const stageMilestones = [450, 1800, 2350, 3000];
+  const stageMilestones = [900, 2850, 3900, 5000];
 
   function waitUntil(deadline) {
     const remaining = Math.ceil(deadline - performance.now());
@@ -184,6 +230,7 @@
             const status = element('p', labels[report.level]);
             status.classList.add('level', report.level);
             reports.append(status, element('p', report.coverage), renderChecks(report));
+            if (report.archive) reports.append(renderArchive(report.archive));
             reports.append(element('p', fingerprint ? 'SHA-256 : ' + fingerprint : 'Empreinte SHA-256 indisponible.'));
           }, startedAt);
           completed++;

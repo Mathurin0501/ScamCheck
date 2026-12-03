@@ -5,7 +5,7 @@ body { margin: 0; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1.25rem; border-bottom: 1px solid #cbd9ce; }
 .top strong { display: flex; align-items: center; gap: .6rem; font-size: 1.25rem; }
 .top > span, .hint, footer { font-size: .875rem; color: #435851; }
-.mark { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: .7rem; background: #16483b; color: white; }
+.mark { display: block; flex: none; width: 2.25rem; height: 2.25rem; }
 .intro { padding-block: clamp(2rem, 5vw, 4rem) 2rem; }
 h1 { margin: 0; font: 500 clamp(2.9rem, 8vw, 6rem)/.98 Georgia, serif; letter-spacing: -.05em; }
 h1 span { color: #216650; }
@@ -44,7 +44,7 @@ body { background: radial-gradient(ellipse at 76% 4%, #20274c 0, transparent 37%
 [hidden] { display: none !important; }
 .top, details { border-color: #293247; }
 .top > span, .hint, footer { color: #aab9cf; }
-.mark, button { background: #80ffe2; color: #08141f; }
+button { background: #80ffe2; color: #08141f; }
 .intro { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem; padding-block: clamp(2.5rem, 6vw, 5rem); }
 h1 { font: 760 clamp(2.6rem, 7vw, 5.35rem)/.96 system-ui, sans-serif; letter-spacing: -.075em; }
 h1 span { color: #80ffe2; }
@@ -166,3 +166,13 @@ progress { display: block; width: 100%; margin-top: .5rem; }
 .checklist .passed { color: #b7ffe0; background: #15362f; border-color: #51d6a5; }
 .checklist .flagged { color: #ffe4ab; background: #452f25; border-color: #f0ad57; }
 .checklist .unchecked { color: #c9d3e2; background: #243049; border-color: #8293ac; }
+.archive-report h4 { margin: 1.15rem 0 .45rem; }
+.archive-entries { list-style: none; padding: 0; }
+.archive-entries > li { margin: .4rem 0; }
+.archive-entries details { margin: 0; padding: .6rem .7rem; border: 1px solid #33425f; border-radius: .55rem; }
+.archive-entries summary { font-weight: 650; }
+.archive-entries summary span { display: inline-block; margin-inline-start: .45rem; font-size: .79rem; }
+.entry-passed { color: #b7ffe0; }
+.entry-flagged { color: #ffe4ab; }
+.entry-limited { color: #c9d3e2; }
+.archive-entries .archive-report { margin-top: .75rem; }
