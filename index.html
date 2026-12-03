@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./analyse.js"></script>
   <script defer src="./app.js"></script>
+  <script defer src="./files.js"></script>
+  <script defer src="./file-ui.js"></script>
 </head>
 <body>
   <header class="top wrap">
@@ -17,12 +19,17 @@
   </header>
   <main class="wrap">
     <section class="intro">
-      <h1>Un doute sur<br>un message<span> ?</span></h1>
-      <p>Repérez les signes d’arnaque dans un SMS, un e-mail ou une adresse web. ScamCheck analyse ce que vous collez directement dans votre navigateur.</p>
+      <div><h1>Inspectez avant<br><span>d’ouvrir.</span></h1>
+      <p>Repérez les indices d’arnaque et les éléments suspects dans un message, un lien, un document ou une archive.</p></div>
+      <div class="radar" aria-hidden="true"><i></i></div>
     </section>
     <div class="workspace">
       <section class="card">
         <h2>Contenu à analyser</h2>
+        <div class="tools" aria-label="Type d’analyse">
+          <button type="button" data-tool="message" aria-pressed="true">Messages et URL</button>
+          <button type="button" data-tool="files" aria-pressed="false">Documents et fichiers</button>
+        </div>
         <form id="form" autocomplete="off">
           <fieldset>
             <legend>Type de contenu</legend>
@@ -41,17 +48,33 @@
             <button type="button" class="quiet" id="clear" hidden>Effacer</button>
           </div>
         </form>
+        <div id="file-panel" hidden>
+          <div class="drop" id="drop">
+            <label for="file-input">Déposez ou sélectionnez vos fichiers</label>
+            <input id="file-input" type="file" multiple aria-describedby="file-hint">
+          </div>
+          <p class="hint" id="file-hint">PDF, Office, ZIP, scripts et autres. Jusqu’à 5 fichiers de 32 Mio chacun. Les contrôles varient selon le format.</p>
+          <p id="queue" role="status"></p>
+          <div class="actions">
+            <button type="button" id="scan-files" disabled>Analyser les fichiers</button>
+            <button type="button" class="secondary" id="reset-files" disabled>Effacer</button>
+          </div>
+        </div>
         <noscript><p>Activez JavaScript pour lancer une analyse sur cet appareil.</p></noscript>
       </section>
       <section class="card report" aria-labelledby="report-title">
         <h2 id="report-title">Résultat de l’analyse</h2>
+        <div id="scan-progress" hidden>
+          <label for="scan-meter" id="scan-stage" role="status">Analyse locale</label>
+          <progress id="scan-meter"></progress>
+        </div>
         <div id="result" aria-live="polite" aria-atomic="true"></div>
         <template id="empty"><p class="empty">Les signaux repérés et leur explication apparaîtront ici.</p></template>
       </section>
     </div>
     <details>
       <summary>Comment interpréter les résultats ?</summary>
-      <p>Les niveaux reflètent des indices dans le texte et la structure des liens. Un message légitime peut déclencher une alerte et une arnaque peut passer inaperçue. L’outil ne vérifie ni l’expéditeur, ni la réputation ou la destination réelle des liens, ni les pièces jointes et les images.</p>
+      <p>Les niveaux reflètent des indices dans le texte et la structure des liens. Un message légitime peut déclencher une alerte et une arnaque peut passer inaperçue. L’outil ne vérifie ni l’expéditeur, ni la réputation ou la destination réelle des liens, ni les images intégrées aux messages. Ajoutez une pièce jointe dans l’onglet Documents et fichiers pour examiner ses indices statiques. Ce contrôle ne lance aucun fichier et ne remplace pas un antivirus.</p>
       <p>En cas de doute, ouvrez vous-même l’application officielle de l’organisme ou appelez un numéro que vous connaissez déjà.</p>
     </details>
   </main>

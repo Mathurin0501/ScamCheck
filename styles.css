@@ -38,3 +38,44 @@ details { margin-block: 1.25rem; padding: 1rem; border-bottom: 1px solid #cbd9ce
 summary { font-weight: 650; cursor: pointer; }
 footer { padding-block: 1rem 2rem; }
 @media (max-width: 720px) { .workspace { grid-template-columns: 1fr; } }
+
+:root { color-scheme: dark; color: #eef5ff; background: #080d18; }
+body { background: radial-gradient(ellipse at 76% 4%, #20274c 0, transparent 37%), #080d18; }
+[hidden] { display: none !important; }
+.top, details { border-color: #293247; }
+.top > span, .hint, footer { color: #aab9cf; }
+.mark, button { background: #80ffe2; color: #08141f; }
+.intro { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem; padding-block: clamp(2.5rem, 6vw, 5rem); }
+h1 { font: 760 clamp(2.6rem, 7vw, 5.35rem)/.96 system-ui, sans-serif; letter-spacing: -.075em; }
+h1 span { color: #80ffe2; }
+.intro p { color: #b7c5d9; margin-bottom: 0; }
+.radar { position: relative; overflow: hidden; width: clamp(145px, 23vw, 255px); aspect-ratio: 1; border-radius: 50%; border: 1px solid #4f748d; background: repeating-radial-gradient(circle, transparent 0 17%, #31566b 18% 18.5%, transparent 19% 23%), linear-gradient(90deg, transparent 49.6%, #31566b 50%, transparent 50.4%), linear-gradient(transparent 49.6%, #31566b 50%, transparent 50.4%), #111d33; box-shadow: 0 0 70px #61e8ee16; }
+.radar::after { content: ''; position: absolute; inset: 0; background: conic-gradient(from 25deg, transparent 0 70%, #70ffdd66 100%); }
+.radar i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #80ffe2; left: 64%; top: 37%; box-shadow: 0 0 15px #80ffe2; }
+body:has(#scan-progress:not([hidden])) .radar::after { animation: turn 1.5s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
+.card { background: #131d30; border-color: #2e3b55; }
+.report { background: #101829; overflow-wrap: anywhere; }
+.tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; border-bottom: 1px solid #33425f; padding-bottom: .85rem; }
+.tools button, .secondary, .quiet { background: transparent; color: #edf4ff; border-color: #687b9c; }
+.tools button[aria-pressed=true], .choices label:has(:checked) { border-color: #80ffe2; color: #80ffe2; background: #103338; }
+.choices label { border-color: #687b9c; }
+input, progress { accent-color: #80ffe2; }
+textarea, .drop { background: #0c1424; border-color: #687b9c; }
+:focus-visible { outline-color: #9cb3ff; }
+.empty, .drop { border: 1px dashed #65779a; border-radius: .8rem; padding: 1.2rem; }
+.drop.over { border-color: #80ffe2; background: #103338; }
+.drop label { display: block; margin-bottom: .7rem; font-weight: 650; }
+.drop input { max-width: 100%; }
+#queue { overflow-wrap: anywhere; }
+.level { background: #293650; }
+.level.attention { background: #533c1d; color: #ffe2a5; }
+.level.prudence { background: #632f47; color: #ffdce8; }
+progress { display: block; width: 100%; margin-top: .5rem; }
+@media (max-width: 490px) { .radar { display: none; } .intro { display: block; } }
+@media (prefers-reduced-motion: reduce) { .radar::after { animation: none !important; } }
+
+#scan-progress { padding: .8rem; border: 1px solid #477686; border-radius: .7rem; background: #10232e; }
+#scan-progress::after { content: ''; display: block; height: 3px; margin-top: .55rem; background: linear-gradient(90deg, transparent, #80ffe2, transparent) 0 / 40% 100% no-repeat; animation: sweep 1.2s ease-in-out infinite alternate; }
+@keyframes sweep { to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { #scan-progress::after { animation: none; } }
